@@ -37,6 +37,8 @@ It asks a few questions, builds everything and says when the phone is online.
 | **Two Linphone accounts** | Free, at [subscribe.linphone.org](https://subscribe.linphone.org): one for you, one for Claude. |
 | **The Linphone app** | Free, for iPhone and Android. Tested on an iPhone. |
 
+No server of your own? [Tell me if you'd want it without one](https://github.com/Realdoy/claude-phone/issues/1).
+
 ## What it can do
 
 - **Call you** from any Claude Code session (`call_user`), tell you what happened, and bring your answer back as a transcript.

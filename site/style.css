@@ -69,6 +69,8 @@ dd { color: var(--soft); margin-top: 6px; }
 .rules .r2 { border-top-color: var(--stop); }
 .rules li { padding-top: 10px; }
 
+.wish { margin-top: 32px; }
+.give { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .faq details { border-bottom: 1px solid var(--line); max-width: 760px; }
 .faq h2 { margin-bottom: 16px; }
 .faq summary { padding: 18px 0; font-weight: 600; cursor: pointer; }

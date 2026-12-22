@@ -2,6 +2,8 @@
 import json, pathlib, html
 SITE = pathlib.Path(__file__).parent.parent / "site"
 URL, REPO = "https://realdoy.github.io/claude-phone/", "https://github.com/Realdoy/claude-phone"
+WISH = "https://github.com/Realdoy/claude-phone/issues/1"
+DONATE = ""  # address of the donate page; while it is empty, the site shows no donate button
 ASK = f"Set up {REPO} for me"
 CLONE = f"git clone {REPO}\ncd claude-phone\n./setup.sh"
 
@@ -28,6 +30,7 @@ T = {
   need="What you need", needs=[("Your own server", "Any computer with Linux and Docker that stays on: a mini PC, an old PC, a virtual machine. Intel or AMD, about 3 GB of free memory, no graphics card."),
         ("A paid Claude plan", "Calls run through Claude Code with your own plan and count towards its limits."),
         ("The free Linphone app", "On your iPhone or Android phone, with two free accounts: one for you, one for Claude.")],
+  wish="No server of your own?", wishgo="Tell me if you’d want it without one", give="Donate", givep="Claude Phone is free. If it helps you, you can support it.",
   safe="Who decides what", col=["Claude just does it", "Claude asks first", "Never by phone"],
   rules=[["Lights and music", "Opening apps and files", "Finding and reading documents", "Reading emails"], ["Deleting or changing files", "Installing something", "Sending something from your PC", "Locks, alarms, heating"], ["Passwords", "Payments", "Security settings"]],
   safep="Only your own Linphone address gets through; everyone else is hung up on. Speech is turned into text on your server, and only the text goes to Claude, plus a picture if your camera is on. Claude can still make mistakes, so connect only what you’re comfortable with.",
@@ -60,6 +63,7 @@ T = {
   need="Was du brauchst", needs=[("Einen eigenen Server", "Ein Computer mit Linux und Docker, der anbleibt: Mini-PC, alter PC oder virtuelle Maschine. Intel oder AMD, etwa 3 GB freier Arbeitsspeicher, keine Grafikkarte."),
         ("Ein bezahltes Claude-Abo", "Anrufe laufen über Claude Code mit deinem eigenen Abo und zählen zu dessen Limits."),
         ("Die kostenlose Linphone-App", "Auf deinem iPhone oder Android-Handy, mit zwei kostenlosen Konten: eins für dich, eins für Claude.")],
+  wish="Du hast keinen eigenen Server?", wishgo="Sag mir, ob du es ohne haben möchtest", give="Spenden", givep="Claude Phone ist kostenlos. Wenn es dir hilft, kannst du es unterstützen.",
   safe="Wer was entscheidet", col=["Macht Claude einfach", "Da fragt Claude erst", "Nie am Telefon"],
   rules=[["Licht und Musik", "Apps und Dateien öffnen", "Dokumente finden und lesen", "E-Mails lesen"], ["Dateien löschen oder ändern", "Etwas installieren", "Etwas vom PC verschicken", "Schlösser, Alarm, Heizung"], ["Passwörter", "Bezahlen", "Sicherheitseinstellungen"]],
   safep="Nur deine eigene Linphone-Adresse kommt durch, bei allen anderen wird aufgelegt. Sprache wird auf deinem Server zu Text, und nur der Text geht an Claude, dazu ein Bild, wenn deine Kamera an ist. Claude kann trotzdem Fehler machen. Verbinde also nur, womit du dich wohlfühlst.",
@@ -85,6 +89,7 @@ def page(l):
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Realdoy", "url": "https://github.com/Realdoy"}, "inLanguage": l, "sameAs": [REPO]},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faqs"]]}]
     lines = "\n".join(f'<li class="{"me" if i in (1, 3) else "claude"}" data-at="{AT[l][i]}"><b>{t["y"] if i in (1, 3) else t["c"]}</b><span>{e(x)}</span></li>' for i, x in enumerate(t["lines"]))
+    give = f'<section class="give"><p>{t["givep"]}</p><a class="btn" href="{DONATE}">{t["give"]}</a></section>\n' if DONATE else ""
     return f"""<!doctype html>
 <html lang="{l}">
 <head>
@@ -154,6 +159,7 @@ def page(l):
 </div>
 <h3 class="needh">{t["need"]}</h3>
 <dl class="needs">{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["needs"])}</dl>
+<p class="wish">{t["wish"]} <a href="{WISH}">{t["wishgo"]}</a>.</p>
 </section>
 
 <section>
@@ -171,7 +177,7 @@ def page(l):
 <h2>{t["faq"]}</h2>
 {"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in t["faqs"])}
 </section>
-</main>
+{give}</main>
 <footer>
 <p>{t["foot"]}</p>
 <p><a href="{REPO}">{t["src"]}</a><a href="{REPO}/blob/main/LICENSE">{t["lic"]}</a></p>
