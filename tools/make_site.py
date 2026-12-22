@@ -3,7 +3,9 @@ import json, pathlib, html
 SITE = pathlib.Path(__file__).parent.parent / "site"
 URL, REPO = "https://realdoy.github.io/claude-phone/", "https://github.com/Realdoy/claude-phone"
 WISH = "https://github.com/Realdoy/claude-phone/issues/1"
-DONATE = ""  # address of the donate page; while it is empty, the site shows no donate button
+DONATE = "https://ko-fi.com/realdoy"  # address of the donate page; while it is empty, the site shows no donate button
+SEEK = "https://realdoy.github.io/seek/"
+PLANE = '<path d="M0 98 234 0 143 221 118 146 36 200 122 110 141 167 147 80Z"/>'
 ASK = f"Set up {REPO} for me"
 CLONE = f"git clone {REPO}\ncd claude-phone\n./setup.sh"
 
@@ -38,9 +40,9 @@ T = {
         ("Does it get a real phone number?", "No. Calls go over the internet through the Linphone app, and ring like a normal call. That’s why there is no phone company and no bill."),
         ("Does it work without my own server?", "No. Something has to stay awake to pick up. An old PC with Linux is enough."),
         ("Does it run on a Raspberry Pi?", "It may, but nobody has tested it yet. Intel and AMD computers work."),
-        ("Is this made by Anthropic?", "No. It’s an independent project by Realdoy that uses Claude Code.")],
-  foot="An independent project by Realdoy. Not made by, connected to or endorsed by Anthropic or Belledonne Communications (Linphone). Claude is a trademark of Anthropic.",
-  other="Deutsch", src="Source code", lic="MIT licence"),
+        ("Is this made by Anthropic?", "No. It’s an independent project by Seek that uses Claude Code.")],
+  foot="Claude Phone is made by Seek, which also makes the Seek browser. It’s an independent project. Not made by, connected to or endorsed by Anthropic or Belledonne Communications (Linphone). Claude is a trademark of Anthropic.",
+  by="by", other="Deutsch", src="Source code", lic="MIT licence"),
 "de": dict(
   title="Claude Phone: richtig telefonieren mit Claude, auf deinem eigenen Server",
   desc="Claude ruft dich an, wenn es fertig ist, und du kannst Claude jederzeit anrufen. Kostenlos und Open Source, läuft in Docker auf deinem eigenen Server, ohne Telefonanbieter und ohne Minutenpreis.",
@@ -71,9 +73,9 @@ T = {
         ("Bekommt Claude eine echte Telefonnummer?", "Nein. Die Anrufe laufen über das Internet und die Linphone-App und klingeln wie ein normaler Anruf. Darum gibt es keinen Anbieter und keine Rechnung."),
         ("Geht das ohne eigenen Server?", "Nein. Etwas muss wach bleiben, um abzuheben. Ein alter PC mit Linux reicht."),
         ("Läuft es auf einem Raspberry Pi?", "Vielleicht, aber das hat noch niemand getestet. Computer mit Intel oder AMD gehen."),
-        ("Ist das von Anthropic?", "Nein. Es ist ein unabhängiges Projekt von Realdoy, das Claude Code benutzt.")],
-  foot="Ein unabhängiges Projekt von Realdoy. Nicht von Anthropic oder Belledonne Communications (Linphone) gemacht, nicht mit ihnen verbunden und nicht von ihnen empfohlen. Claude ist eine Marke von Anthropic.",
-  other="English", src="Quellcode", lic="MIT-Lizenz"),
+        ("Ist das von Anthropic?", "Nein. Es ist ein unabhängiges Projekt von Seek, das Claude Code benutzt.")],
+  foot="Claude Phone ist von Seek, von dem auch der Seek-Browser kommt. Es ist ein unabhängiges Projekt. Nicht von Anthropic oder Belledonne Communications (Linphone) gemacht, nicht mit ihnen verbunden und nicht von ihnen empfohlen. Claude ist eine Marke von Anthropic.",
+  by="von", other="English", src="Quellcode", lic="MIT-Lizenz"),
 }
 # where each line of the sample call starts, in seconds
 AT = {"en": [0, 7.28, 12.53, 16.54, 18.93], "de": [0, 8.02, 12.63, 16.75, 19.55]}
@@ -120,7 +122,7 @@ def page(l):
 </head>
 <body>
 <header>
-<a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true">{HANDSET}</svg>Claude Phone</a>
+<a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true">{HANDSET}</svg>Claude Phone</a><a class="by" href="{SEEK}{"" if l == "en" else "de/"}">{t["by"]} <svg viewBox="0 0 234 221" aria-hidden="true">{PLANE}</svg>Seek</a>
 <nav><a href="{"de/" if l == "en" else "../"}" lang="{"de" if l == "en" else "en"}" hreflang="{"de" if l == "en" else "en"}">{t["other"]}</a><a href="{REPO}">GitHub</a></nav>
 </header>
 <main>

@@ -4,6 +4,8 @@
 
 Claude calls you when it's done. You call Claude when you need something. Real calls on your phone, running on your own server, with no phone company and no per-minute price.
 
+By **[Seek](https://realdoy.github.io/seek/)**, who also make the Seek browser.
+
 **[Website](https://realdoy.github.io/claude-phone/)** · **[Auf Deutsch](https://realdoy.github.io/claude-phone/de/)**
 
 ## Let Claude set it up
@@ -92,10 +94,14 @@ Your server, one Docker container
    MCP server :8095 ◄── your Claude Code sessions      └─► Windows PC
 ```
 
+## Support
+
+Claude Phone is free. If it helps you, you can [buy us a coffee](https://ko-fi.com/realdoy).
+
 ## Thanks
 
 [Linphone](https://www.linphone.org) by Belledonne Communications · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) · [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA · [Supertonic](https://github.com/supertone-inc/supertonic) · [Piper](https://github.com/OHF-Voice/piper1-gpl). Each has its own licence; they are downloaded when you build it.
 
-An independent project by Realdoy. Not made by, connected to or endorsed by Anthropic or Belledonne Communications. Claude is a trademark of Anthropic.
+An independent project by Seek (Realdoy). Not made by, connected to or endorsed by Anthropic or Belledonne Communications. Claude is a trademark of Anthropic.
 
 [MIT licence](LICENSE)

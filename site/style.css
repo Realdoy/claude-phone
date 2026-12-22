@@ -12,8 +12,11 @@ a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 6px; }
 header, main, footer { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 header { display: flex; justify-content: space-between; align-items: center; height: 76px; }
-.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 19px; text-decoration: none; }
+.brand { white-space: nowrap; display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 19px; text-decoration: none; }
 .brand svg { width: 22px; fill: var(--go); }
+.by { display: inline-flex; align-items: center; gap: 6px; margin: 2px auto 0 12px; color: var(--soft); font-size: 15px; text-decoration: none; white-space: nowrap; }
+.by svg { width: 15px; fill: currentColor; }
+.by:hover { color: var(--ink); }
 nav { display: flex; gap: 22px; }
 nav a { text-decoration: none; padding: 8px 0; }
 nav a:hover { text-decoration: underline; }
@@ -91,3 +94,6 @@ footer p + p { margin-top: 12px; display: flex; gap: 20px; }
   .call { padding: 20px 14px 22px; border-radius: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media (max-width: 480px) {
+  nav a + a { display: none; }
+}
