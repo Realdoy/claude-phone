@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Phone: real phone calls with Claude, on your own server</title>
+<meta name="description" content="Claude calls you when it&#x27;s done, and you can call Claude any time. Free and open source, runs in Docker on your own server, with no phone company and no price per minute.">
+<link rel="canonical" href="https://realdoy.github.io/claude-phone/">
+<link rel="alternate" hreflang="en" href="https://realdoy.github.io/claude-phone/">
+<link rel="alternate" hreflang="de" href="https://realdoy.github.io/claude-phone/de/">
+<link rel="alternate" hreflang="x-default" href="https://realdoy.github.io/claude-phone/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Claude Phone">
+<meta property="og:url" content="https://realdoy.github.io/claude-phone/">
+<meta property="og:title" content="Claude Phone: real phone calls with Claude, on your own server">
+<meta property="og:description" content="Claude calls you when it&#x27;s done, and you can call Claude any time. Free and open source, runs in Docker on your own server, with no phone company and no price per minute.">
+<meta property="og:image" content="https://realdoy.github.io/claude-phone/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#eef3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1411" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Claude Phone", "description": "Claude calls you when it's done, and you can call Claude any time. Free and open source, runs in Docker on your own server, with no phone company and no price per minute.", "applicationCategory": "CommunicationApplication", "operatingSystem": "Linux (Docker)", "url": "https://realdoy.github.io/claude-phone/", "image": "https://realdoy.github.io/claude-phone/og.jpg", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Realdoy", "url": "https://github.com/Realdoy"}, "inLanguage": "en", "sameAs": ["https://github.com/Realdoy/claude-phone"]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really free?", "acceptedAnswer": {"@type": "Answer", "text": "The software and the calls are. You need a paid Claude plan and a computer that stays on."}}, {"@type": "Question", "name": "Does it get a real phone number?", "acceptedAnswer": {"@type": "Answer", "text": "No. Calls go over the internet through the Linphone app, and ring like a normal call. That’s why there is no phone company and no bill."}}, {"@type": "Question", "name": "Does it work without my own server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Something has to stay awake to pick up. An old PC with Linux is enough."}}, {"@type": "Question", "name": "Does it run on a Raspberry Pi?", "acceptedAnswer": {"@type": "Answer", "text": "It may, but nobody has tested it yet. Intel and AMD computers work."}}, {"@type": "Question", "name": "Is this made by Anthropic?", "acceptedAnswer": {"@type": "Answer", "text": "No. It’s an independent project by Realdoy that uses Claude Code."}}]}]</script>
+</head>
+<body>
+<header>
+<a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.3 0 .7-.2 1z"/></svg>Claude Phone</a>
+<nav><a href="de/" lang="de" hreflang="de">Deutsch</a><a href="https://github.com/Realdoy/claude-phone">GitHub</a></nav>
+</header>
+<main>
+<section class="hero">
+<div>
+<h1>Claude calls you when it’s done.</h1>
+<p class="sub">And you can call Claude, any time. Real calls on your phone, run by your own little server. No phone company, no price per minute.</p>
+<p class="ctas"><a class="btn" href="#setup">Set it up</a><a class="btn quiet" href="https://github.com/Realdoy/claude-phone">View on GitHub</a></p>
+</div>
+<figure class="call" id="call">
+<figcaption><span>Example call</span><time id="clock">0:00</time></figcaption>
+<ol>
+<li class="claude" data-at="0"><b>Claude</b><span>Hi, this is Claude. Your build is finished, and all 42 tests pass. Should I publish it today, or tomorrow?</span></li>
+<li class="me" data-at="7.28"><b>You</b><span>Tomorrow morning, please. And turn off the lights in the office.</span></li>
+<li class="claude" data-at="12.53"><b>Claude</b><span>Sure, tomorrow morning. And the office lights are off.</span></li>
+<li class="me" data-at="16.54"><b>You</b><span>Perfect. Thanks, bye!</span></li>
+<li class="claude" data-at="18.93"><b>Claude</b><span>Talk to you later. Bye!</span></li>
+</ol>
+<button type="button" id="play" data-play="Play the call" data-stop="Stop"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.3 0 .7-.2 1z"/></svg></i><span>Play the call</span></button>
+<audio id="audio" preload="none" src="call-en.mp3"></audio>
+</figure>
+<p class="cardnote">Claude speaks with Claude Phone’s own voice. The other voice is computer-made too.</p>
+</section>
+
+<section id="setup" class="setup">
+<h2>Set it up</h2>
+<p class="lead">The easy way: give Claude the link. It reads the guide and does the work.</p>
+<div class="ways">
+<div class="way main">
+<h3>Paste this into Claude Code</h3>
+<div class="code"><pre><code>Set up https://github.com/Realdoy/claude-phone for me</code></pre><button type="button" class="copy" data-done="Copied">Copy</button></div>
+<p>Claude checks your server, installs everything and tests it. You make two free Linphone accounts and type your passwords yourself.</p>
+<p class="small">In the normal Claude chat it works too. There Claude can’t reach your server, so it tells you what to type, step by step.</p>
+</div>
+<div class="way">
+<h3>Or type it yourself, on your server</h3>
+<div class="code"><pre><code>git clone https://github.com/Realdoy/claude-phone
+cd claude-phone
+./setup.sh</code></pre><button type="button" class="copy" data-done="Copied">Copy</button></div>
+<p>It asks a few questions, builds everything and tells you when the phone is online.</p>
+</div>
+</div>
+<h3 class="needh">What you need</h3>
+<dl class="needs"><div><dt>Your own server</dt><dd>Any computer with Linux and Docker that stays on: a mini PC, an old PC, a virtual machine. Intel or AMD, about 3 GB of free memory, no graphics card.</dd></div><div><dt>A paid Claude plan</dt><dd>Calls run through Claude Code with your own plan and count towards its limits.</dd></div><div><dt>The free Linphone app</dt><dd>On your iPhone or Android phone, with two free accounts: one for you, one for Claude.</dd></div></dl>
+</section>
+
+<section>
+<h2>What you can do on a call</h2>
+<dl class="cans"><div><dt>Get the news</dt><dd>A long task is finished, or Claude is stuck on a question. It rings, tells you, and takes your answer back to work.</dd></div><div><dt>Just talk</dt><dd>English or German, and it follows when you switch. Talk over it and it stops. Cough and it carries on.</dd></div><div><dt>Show it something</dt><dd>Turn on your camera in the call and ask what you’re looking at.</dd></div><div><dt>Ask for a call later</dt><dd>“Call me back in ten minutes.” It does. It can also send you links and remember things for next time.</dd></div><div><dt>Run your home</dt><dd>Lights, blinds and music through Home Assistant. It asks first before locks, alarms or heating.</dd></div><div><dt>Use your Windows PC</dt><dd>Open apps, find a document, look something up in Gmail, or have a whole task done while you’re out.</dd></div></dl>
+</section>
+
+<section>
+<h2>Who decides what</h2>
+<div class="rules"><div class="r0"><h3>Claude just does it</h3><ul><li>Lights and music</li><li>Opening apps and files</li><li>Finding and reading documents</li><li>Reading emails</li></ul></div><div class="r1"><h3>Claude asks first</h3><ul><li>Deleting or changing files</li><li>Installing something</li><li>Sending something from your PC</li><li>Locks, alarms, heating</li></ul></div><div class="r2"><h3>Never by phone</h3><ul><li>Passwords</li><li>Payments</li><li>Security settings</li></ul></div></div>
+<p class="lead">Only your own Linphone address gets through; everyone else is hung up on. Speech is turned into text on your server, and only the text goes to Claude, plus a picture if your camera is on. Claude can still make mistakes, so connect only what you’re comfortable with.</p>
+</section>
+
+<section class="faq">
+<h2>Questions</h2>
+<details><summary>Is it really free?</summary><p>The software and the calls are. You need a paid Claude plan and a computer that stays on.</p></details><details><summary>Does it get a real phone number?</summary><p>No. Calls go over the internet through the Linphone app, and ring like a normal call. That’s why there is no phone company and no bill.</p></details><details><summary>Does it work without my own server?</summary><p>No. Something has to stay awake to pick up. An old PC with Linux is enough.</p></details><details><summary>Does it run on a Raspberry Pi?</summary><p>It may, but nobody has tested it yet. Intel and AMD computers work.</p></details><details><summary>Is this made by Anthropic?</summary><p>No. It’s an independent project by Realdoy that uses Claude Code.</p></details>
+</section>
+</main>
+<footer>
+<p>An independent project by Realdoy. Not made by, connected to or endorsed by Anthropic or Belledonne Communications (Linphone). Claude is a trademark of Anthropic.</p>
+<p><a href="https://github.com/Realdoy/claude-phone">Source code</a><a href="https://github.com/Realdoy/claude-phone/blob/main/LICENSE">MIT licence</a></p>
+</footer>
+<script src="site.js" defer></script>
+</body>
+</html>
