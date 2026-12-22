@@ -19,14 +19,14 @@ jobs:
       - run: docker build -t claude-phone .
       - name: The phone starts (without an account) and answers
         run: |
-          docker run -d --name p -e API_TOKEN=$(printf 't%.0s' $(seq 32)) claude-phone
-          for i in $(seq 60); do docker exec p curl -fsS http://127.0.0.1:8095/healthz && break; sleep 3; done
-          docker logs p
-          docker exec p test -s /home/phone/data/voice/voice.bin
+          docker run -d --name phone -e API_TOKEN=$(printf 't%.0s' $(seq 32)) claude-phone
+          for i in $(seq 60); do docker exec phone curl -fsS http://127.0.0.1:8095/healthz && break; sleep 3; done
+          docker logs phone
+          docker exec phone test -s /home/phone/data/voice/voice.bin
           ask='{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
-          docker exec p curl -fsS -H "Authorization: Bearer $(printf 't%.0s' $(seq 32))" -d "$ask" http://127.0.0.1:8095/mcp | grep -q call_user
-          test "$(docker exec p curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong' -d "$ask" http://127.0.0.1:8095/mcp)" = 401
-          docker exec p claude --version
+          docker exec phone curl -fsS -H "Authorization: Bearer $(printf 't%.0s' $(seq 32))" -d "$ask" http://127.0.0.1:8095/mcp | grep -q call_user
+          test "$(docker exec phone curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong' -d "$ask" http://127.0.0.1:8095/mcp)" = 401
+          docker exec phone claude --version
       - name: Home Assistant rules
         run: docker run --rm -v "$PWD/tests:/tests:ro" --entrypoint /opt/v/bin/python claude-phone /tests/test_home.py
       - name: Coughs don't interrupt, words do
