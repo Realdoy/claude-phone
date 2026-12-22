@@ -1,0 +1,7 @@
+.env
+.api-token
+server.txt
+*.log
+*.log.*
+pc/work/
+__pycache__/

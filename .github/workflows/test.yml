@@ -1,0 +1,40 @@
+name: test
+on:
+  push:
+    paths-ignore: ["site/**", "*.md"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n setup.sh
+      - name: Settings file is accepted
+        run: |
+          sed 's/^\(SIP_USER\|SIP_PASSWORD\|CLAUDE_CODE_OAUTH_TOKEN\|API_TOKEN\)=$/\1=test/' .env.example > .env
+          docker compose config -q
+      - run: docker build -t claude-phone .
+      - name: The phone starts (without an account) and answers
+        run: |
+          docker run -d --name p -e API_TOKEN=$(printf 't%.0s' $(seq 32)) claude-phone
+          for i in $(seq 60); do docker exec p curl -fsS http://127.0.0.1:8095/healthz && break; sleep 3; done
+          docker logs p
+          docker exec p test -s /home/phone/data/voice/voice.bin
+          ask='{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+          docker exec p curl -fsS -H "Authorization: Bearer $(printf 't%.0s' $(seq 32))" -d "$ask" http://127.0.0.1:8095/mcp | grep -q call_user
+          test "$(docker exec p curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong' -d "$ask" http://127.0.0.1:8095/mcp)" = 401
+          docker exec p claude --version
+      - name: Home Assistant rules
+        run: docker run --rm -v "$PWD/tests:/tests:ro" --entrypoint /opt/v/bin/python claude-phone /tests/test_home.py
+      - name: Coughs don't interrupt, words do
+        run: docker run --rm -v "$PWD/tests:/tests:ro" --entrypoint /opt/v/bin/python claude-phone /tests/test_noise.py
+  pc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -X utf8 tests/test_pc.py

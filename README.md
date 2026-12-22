@@ -1,0 +1,99 @@
+<p align="center"><img src="site/og.jpg" alt="Claude Phone: a phone call with Claude" width="720"></p>
+
+# Claude Phone
+
+Claude calls you when it's done. You call Claude when you need something. Real calls on your phone, running on your own server, with no phone company and no per-minute price.
+
+**[Website](https://realdoy.github.io/claude-phone/)** · **[Auf Deutsch](https://realdoy.github.io/claude-phone/de/)**
+
+## Let Claude set it up
+
+Paste this into [Claude Code](https://code.claude.com) on your computer:
+
+```
+Set up https://github.com/Realdoy/claude-phone for me
+```
+
+Claude reads the guide in this repo ([CLAUDE.md](CLAUDE.md)) and does the work. You only make two free Linphone accounts and type your passwords yourself. In the normal Claude chat it works too, but there Claude can't reach your server, so it tells you what to type, step by step.
+
+## Or do it yourself
+
+On the server:
+
+```sh
+git clone https://github.com/Realdoy/claude-phone
+cd claude-phone
+./setup.sh
+```
+
+It asks a few questions, builds everything and says when the phone is online.
+
+## What you need
+
+| | |
+|---|---|
+| **A server of your own** | Linux with Docker that stays on: a mini PC, an old PC, a VM. 64-bit Intel or AMD, about 3 GB free memory and 8 GB disk. No graphics card. ARM (Raspberry Pi) is untested. |
+| **A paid Claude plan** | Calls use Claude Code with your own plan and count towards its limits. |
+| **Two Linphone accounts** | Free, at [subscribe.linphone.org](https://subscribe.linphone.org): one for you, one for Claude. |
+| **The Linphone app** | Free, for iPhone and Android. Tested on an iPhone. |
+
+## What it can do
+
+- **Call you** from any Claude Code session (`call_user`), tell you what happened, and bring your answer back as a transcript.
+- **Answer your calls** and talk in English or German. You can interrupt it. Coughs and rustling don't.
+- **Look through your camera** when you turn it on in the call.
+- **Search the web**, send you links in the chat, remember things, call you back later.
+- **Control your home** through Home Assistant (optional). It asks before locks, alarms and heating.
+- **Use your Windows PC** (optional): open apps and files, music, find and read documents, look something up in Gmail, or do a whole task with Claude Code.
+
+## Settings
+
+`setup.sh` asks for the important ones. All of them are in [.env.example](.env.example). After a change: `docker compose up -d`.
+
+**Portainer:** Stacks → Add stack → Repository, this repo's address, Compose path `compose.yml`, and the values from `.env.example` as environment variables.
+
+**Home Assistant:** add the *Model Context Protocol Server* integration, expose only the devices Claude may use, make a long-lived access token, then run `./setup.sh` again.
+
+**Windows PC:** needs Python 3.12 or newer and Claude Code. Get the repo there too and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File pc\install.ps1
+```
+
+For emails, connect Gmail in your Claude account. If you have several, name the connectors in the Windows variable `PC_GMAIL`, separated by commas.
+
+**Update:** `git pull && docker compose up -d --build`
+
+## Is it safe?
+
+- **Only you get through.** Calls from any other address are hung up on, and Claude can only ring yours.
+- **Speech stays on your server.** Recognition and voice run there. What you said goes to Claude as text, plus a picture if your camera is on.
+- **On the PC, a spoken yes is checked in code.** Deleting, installing or sending starts only if your very next sentence after the question is a clear yes. Passwords, payments and security settings are off limits by phone.
+- **The PC opens no port.** It asks the server for work, and both sides sign every message.
+- **Emails are read-only.**
+- **Keep port 8095 inside your home network.** Don't forward it in your router. Traffic to it is not encrypted.
+- Notes and call transcripts are stored in the Docker volume `claude-phone_data`. `docker compose down -v` deletes them.
+
+It's still an AI that acts on what it hears, and it can make mistakes. Only connect what you're comfortable with.
+
+## How it works
+
+```
+Your phone (Linphone app)
+   │  encrypted call over sip.linphone.org
+   ▼
+Your server, one Docker container
+   linphone-daemon ─► Parakeet (speech to text) ─► Claude Code
+          ▲                                            │
+          └────────── Supertonic (voice) ◄─────────────┤
+                                                       ├─► Home Assistant
+   MCP server :8095 ◄── your Claude Code sessions      └─► Windows PC
+```
+
+## Thanks
+
+[Linphone](https://www.linphone.org) by Belledonne Communications · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) · [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA · [Supertonic](https://github.com/supertone-inc/supertonic) · [Piper](https://github.com/OHF-Voice/piper1-gpl). Each has its own licence; they are downloaded when you build it.
+
+An independent project by Realdoy. Not made by, connected to or endorsed by Anthropic or Belledonne Communications. Claude is a trademark of Anthropic.
+
+[MIT licence](LICENSE)

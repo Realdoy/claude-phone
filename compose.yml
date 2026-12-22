@@ -1,0 +1,29 @@
+name: claude-phone
+services:
+  phone:
+    build: .
+    image: claude-phone
+    pull_policy: build     # always built here, from this folder
+    network_mode: host     # needed for calls and for waking the PC
+    restart: unless-stopped
+    mem_limit: 2200m
+    environment:
+      SIP_USER: ${SIP_USER:?Claude's Linphone name}
+      SIP_PASSWORD: ${SIP_PASSWORD:?the password of Claude's Linphone account}
+      OWNER_SIP: ${OWNER_SIP:?your own Linphone address, name@sip.linphone.org}
+      OWNER_NAME: ${OWNER_NAME:-}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:?from "claude setup-token"}
+      API_TOKEN: ${API_TOKEN:?a long random key of at least 20 characters}
+      API_BIND: 0.0.0.0    # reachable in your home network, only with the key. Never forward port 8095 in your router
+      PHONE_LANGUAGE: ${PHONE_LANGUAGE:-en}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-sonnet}
+      VOICE: ${VOICE:-0}
+      HA_URL: ${HA_URL:-}
+      HA_TOKEN: ${HA_TOKEN:-}
+      PC_MAC: ${PC_MAC:-}
+      PC_BROADCAST: ${PC_BROADCAST:-255.255.255.255}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - data:/home/phone/data   # notes, transcripts and the voice
+volumes:
+  data:
