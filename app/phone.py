@@ -1,4 +1,4 @@
-"""Claude Phone: Claude calls you, you call Claude. Real calls through Linphone accounts.
+"""Seek Phone: Claude calls you, you call Claude. Real calls through Linphone accounts.
 
 Linphone's own phone (linphone-daemon) handles the call; speech recognition and the voice run
 locally; Claude Code answers. Only the owner's SIP address gets through, both ways.
@@ -992,7 +992,7 @@ def serve(phone):
             r = {"jsonrpc": "2.0", "id": m["id"]}
             if method == "initialize":
                 r["result"] = {"protocolVersion": p.get("protocolVersion", "2025-06-18"), "capabilities": {"tools": {}},
-                               "serverInfo": {"name": "claude-phone", "version": "1"}}
+                               "serverInfo": {"name": "seek-phone", "version": "1"}}
             elif method == "tools/list":
                 r["result"] = {"tools": tools}
             elif method == "ping":

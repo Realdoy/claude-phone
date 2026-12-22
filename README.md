@@ -1,19 +1,19 @@
-<p align="center"><img src="site/og.jpg" alt="Claude Phone: a phone call with Claude" width="720"></p>
+<p align="center"><img src="site/og.jpg" alt="Seek Phone: a phone call with Claude" width="720"></p>
 
-# Claude Phone
+# Seek Phone
 
 Claude calls you when it's done. You call Claude when you need something. Real calls on your phone, running on your own server, with no phone company and no per-minute price.
 
 By **[Seek](https://realdoy.github.io/seek/)**, who also make the Seek browser.
 
-**[Website](https://realdoy.github.io/claude-phone/)** · **[Auf Deutsch](https://realdoy.github.io/claude-phone/de/)**
+**[Website](https://realdoy.github.io/seek-phone/)** · **[Auf Deutsch](https://realdoy.github.io/seek-phone/de/)**
 
 ## Let Claude set it up
 
 Paste this into [Claude Code](https://code.claude.com) on your computer:
 
 ```
-Set up https://github.com/Realdoy/claude-phone for me
+Set up https://github.com/Realdoy/seek-phone for me
 ```
 
 Claude reads the guide in this repo ([CLAUDE.md](CLAUDE.md)) and does the work. You only make two free Linphone accounts and type your passwords yourself. In the normal Claude chat it works too, but there Claude can't reach your server, so it tells you what to type, step by step.
@@ -23,8 +23,8 @@ Claude reads the guide in this repo ([CLAUDE.md](CLAUDE.md)) and does the work. 
 On the server:
 
 ```sh
-git clone https://github.com/Realdoy/claude-phone
-cd claude-phone
+git clone https://github.com/Realdoy/seek-phone
+cd seek-phone
 ./setup.sh
 ```
 
@@ -39,7 +39,7 @@ It asks a few questions, builds everything and says when the phone is online.
 | **Two Linphone accounts** | Free, at [subscribe.linphone.org](https://subscribe.linphone.org): one for you, one for Claude. |
 | **The Linphone app** | Free, for iPhone and Android. Tested on an iPhone. |
 
-No server of your own? [Tell me if you'd want it without one](https://github.com/Realdoy/claude-phone/issues/1).
+No server of your own? [Tell me if you'd want it without one](https://github.com/Realdoy/seek-phone/issues/1).
 
 ## What it can do
 
@@ -76,7 +76,7 @@ For emails, connect Gmail in your Claude account. If you have several, name the 
 - **The PC opens no port.** It asks the server for work, and both sides sign every message.
 - **Emails are read-only.**
 - **Keep port 8095 inside your home network.** Don't forward it in your router. Traffic to it is not encrypted.
-- Notes and call transcripts are stored in the Docker volume `claude-phone_data`. `docker compose down -v` deletes them.
+- Notes and call transcripts are stored in the Docker volume `seek-phone_data`. `docker compose down -v` deletes them.
 
 It's still an AI that acts on what it hears, and it can make mistakes. Only connect what you're comfortable with.
 
@@ -96,7 +96,7 @@ Your server, one Docker container
 
 ## Support
 
-Claude Phone is free. If it helps you, you can [buy us a coffee](https://ko-fi.com/realdoy).
+Seek Phone is free. If it helps you, you can [buy us a coffee](https://ko-fi.com/realdoy).
 
 ## Thanks
 

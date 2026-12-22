@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Asks a few questions, writes .env (readable only by you) and starts Claude Phone. Safe to run again.
+# Asks a few questions, writes .env (readable only by you) and starts Seek Phone. Safe to run again.
 set -euo pipefail
 cd "$(dirname "$0")"
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -75,11 +75,11 @@ Most often the Linphone name or password of Claude's account is wrong: run ./set
 ip="$(hostname -I 2>/dev/null | awk '{print $1}')"; ip="${ip:-YOUR-SERVER}"
 key="$(sed -n "s/^API_TOKEN='\(.*\)'$/\1/p" .env)"
 user="$(sed -n "s/^SIP_USER='\(.*\)'$/\1/p" .env)"
-say "Claude Phone is online."
+say "Seek Phone is online."
 cat <<X
 Call it: open Linphone on your phone and call  $user
 
 So that Claude Code can call YOU, run this once on your computer (the key in it is private):
 
-claude mcp add --scope user --transport http claude-phone http://$ip:8095/mcp --header "Authorization: Bearer $key"
+claude mcp add --scope user --transport http seek-phone http://$ip:8095/mcp --header "Authorization: Bearer $key"
 X

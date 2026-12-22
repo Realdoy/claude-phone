@@ -1,8 +1,8 @@
-name: claude-phone
+name: seek-phone
 services:
   phone:
     build: .
-    image: claude-phone
+    image: seek-phone
     pull_policy: build     # always built here, from this folder
     network_mode: host     # needed for calls and for waking the PC
     restart: unless-stopped

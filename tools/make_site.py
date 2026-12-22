@@ -1,22 +1,22 @@
 """Writes site/index.html (English) and site/de/index.html (German) from one template. Run: python tools/make_site.py"""
 import json, pathlib, html
 SITE = pathlib.Path(__file__).parent.parent / "site"
-URL, REPO = "https://realdoy.github.io/claude-phone/", "https://github.com/Realdoy/claude-phone"
-WISH = "https://github.com/Realdoy/claude-phone/issues/1"
+URL, REPO = "https://realdoy.github.io/seek-phone/", "https://github.com/Realdoy/seek-phone"
+WISH = "https://github.com/Realdoy/seek-phone/issues/1"
 DONATE = "https://ko-fi.com/realdoy"  # address of the donate page; while it is empty, the site shows no donate button
 SEEK = "https://realdoy.github.io/seek/"
 PLANE = '<path d="M0 98 234 0 143 221 118 146 36 200 122 110 141 167 147 80Z"/>'
 ASK = f"Set up {REPO} for me"
-CLONE = f"git clone {REPO}\ncd claude-phone\n./setup.sh"
+CLONE = f"git clone {REPO}\ncd seek-phone\n./setup.sh"
 
 T = {
 "en": dict(
-  title="Claude Phone: real phone calls with Claude, on your own server",
+  title="Seek Phone: real phone calls with Claude, on your own server",
   desc="Claude calls you when it's done, and you can call Claude any time. Free and open source, runs in Docker on your own server, with no phone company and no price per minute.",
   h1="Claude calls you when it’s done.",
   sub="And you can call Claude, any time. Real calls on your phone, run by your own little server. No phone company, no price per minute.",
   go="Set it up", code="View on GitHub",
-  card="Example call", play="Play the call", stop="Stop", c="Claude", y="You", cardnote="Claude speaks with Claude Phone’s own voice. The other voice is computer-made too.",
+  card="Example call", play="Play the call", stop="Stop", c="Claude", y="You", cardnote="Claude speaks with Seek Phone’s own voice. The other voice is computer-made too.",
   lines=["Hi, this is Claude. Your build is finished, and all 42 tests pass. Should I publish it today, or tomorrow?", "Tomorrow morning, please. And turn off the lights in the office.", "Sure, tomorrow morning. And the office lights are off.", "Perfect. Thanks, bye!", "Talk to you later. Bye!"],
   can="What you can do on a call",
   cans=[("Get the news", "A long task is finished, or Claude is stuck on a question. It rings, tells you, and takes your answer back to work."),
@@ -32,7 +32,7 @@ T = {
   need="What you need", needs=[("Your own server", "Any computer with Linux and Docker that stays on: a mini PC, an old PC, a virtual machine. Intel or AMD, about 3 GB of free memory, no graphics card."),
         ("A paid Claude plan", "Calls run through Claude Code with your own plan and count towards its limits."),
         ("The free Linphone app", "On your iPhone or Android phone, with two free accounts: one for you, one for Claude.")],
-  wish="No server of your own?", wishgo="Tell me if you’d want it without one", give="Donate", givep="Claude Phone is free. If it helps you, you can support it.",
+  wish="No server of your own?", wishgo="Tell me if you’d want it without one", give="Donate", givep="Seek Phone is free. If it helps you, you can support it.",
   safe="Who decides what", col=["Claude just does it", "Claude asks first", "Never by phone"],
   rules=[["Lights and music", "Opening apps and files", "Finding and reading documents", "Reading emails"], ["Deleting or changing files", "Installing something", "Sending something from your PC", "Locks, alarms, heating"], ["Passwords", "Payments", "Security settings"]],
   safep="Only your own Linphone address gets through; everyone else is hung up on. Speech is turned into text on your server, and only the text goes to Claude, plus a picture if your camera is on. Claude can still make mistakes, so connect only what you’re comfortable with.",
@@ -41,15 +41,15 @@ T = {
         ("Does it work without my own server?", "No. Something has to stay awake to pick up. An old PC with Linux is enough."),
         ("Does it run on a Raspberry Pi?", "It may, but nobody has tested it yet. Intel and AMD computers work."),
         ("Is this made by Anthropic?", "No. It’s an independent project by Seek that uses Claude Code.")],
-  foot="Claude Phone is made by Seek, which also makes the Seek browser. It’s an independent project. Not made by, connected to or endorsed by Anthropic or Belledonne Communications (Linphone). Claude is a trademark of Anthropic.",
+  foot="Seek Phone is made by Seek, which also makes the Seek browser. It’s an independent project. Not made by, connected to or endorsed by Anthropic or Belledonne Communications (Linphone). Claude is a trademark of Anthropic.",
   by="by", other="Deutsch", src="Source code", lic="MIT licence"),
 "de": dict(
-  title="Claude Phone: richtig telefonieren mit Claude, auf deinem eigenen Server",
+  title="Seek Phone: richtig telefonieren mit Claude, auf deinem eigenen Server",
   desc="Claude ruft dich an, wenn es fertig ist, und du kannst Claude jederzeit anrufen. Kostenlos und Open Source, läuft in Docker auf deinem eigenen Server, ohne Telefonanbieter und ohne Minutenpreis.",
   h1="Claude ruft dich an, wenn es fertig ist.",
   sub="Und du kannst Claude anrufen, jederzeit. Echte Anrufe auf deinem Handy, über deinen eigenen kleinen Server. Kein Telefonanbieter, kein Minutenpreis.",
   go="Einrichten", code="Auf GitHub ansehen",
-  card="Beispielanruf", play="Anruf abspielen", stop="Stopp", c="Claude", y="Du", cardnote="Claude spricht mit der Stimme von Claude Phone. Auch die andere Stimme ist vom Computer.",
+  card="Beispielanruf", play="Anruf abspielen", stop="Stopp", c="Claude", y="Du", cardnote="Claude spricht mit der Stimme von Seek Phone. Auch die andere Stimme ist vom Computer.",
   lines=["Hallo, hier ist Claude. Dein Build ist fertig und alle 42 Tests laufen durch. Soll ich ihn heute veröffentlichen oder morgen?", "Morgen früh, bitte. Und mach das Licht im Büro aus.", "Alles klar, morgen früh. Und das Licht im Büro ist aus.", "Perfekt. Danke, tschüss!", "Bis später. Tschüss!"],
   can="Was du am Telefon machen kannst",
   cans=[("Neuigkeiten hören", "Eine lange Aufgabe ist fertig, oder Claude hat eine Frage. Es klingelt, Claude erzählt und arbeitet mit deiner Antwort weiter."),
@@ -65,7 +65,7 @@ T = {
   need="Was du brauchst", needs=[("Einen eigenen Server", "Ein Computer mit Linux und Docker, der anbleibt: Mini-PC, alter PC oder virtuelle Maschine. Intel oder AMD, etwa 3 GB freier Arbeitsspeicher, keine Grafikkarte."),
         ("Ein bezahltes Claude-Abo", "Anrufe laufen über Claude Code mit deinem eigenen Abo und zählen zu dessen Limits."),
         ("Die kostenlose Linphone-App", "Auf deinem iPhone oder Android-Handy, mit zwei kostenlosen Konten: eins für dich, eins für Claude.")],
-  wish="Du hast keinen eigenen Server?", wishgo="Sag mir, ob du es ohne haben möchtest", give="Spenden", givep="Claude Phone ist kostenlos. Wenn es dir hilft, kannst du es unterstützen.",
+  wish="Du hast keinen eigenen Server?", wishgo="Sag mir, ob du es ohne haben möchtest", give="Spenden", givep="Seek Phone ist kostenlos. Wenn es dir hilft, kannst du es unterstützen.",
   safe="Wer was entscheidet", col=["Macht Claude einfach", "Da fragt Claude erst", "Nie am Telefon"],
   rules=[["Licht und Musik", "Apps und Dateien öffnen", "Dokumente finden und lesen", "E-Mails lesen"], ["Dateien löschen oder ändern", "Etwas installieren", "Etwas vom PC verschicken", "Schlösser, Alarm, Heizung"], ["Passwörter", "Bezahlen", "Sicherheitseinstellungen"]],
   safep="Nur deine eigene Linphone-Adresse kommt durch, bei allen anderen wird aufgelegt. Sprache wird auf deinem Server zu Text, und nur der Text geht an Claude, dazu ein Bild, wenn deine Kamera an ist. Claude kann trotzdem Fehler machen. Verbinde also nur, womit du dich wohlfühlst.",
@@ -74,7 +74,7 @@ T = {
         ("Geht das ohne eigenen Server?", "Nein. Etwas muss wach bleiben, um abzuheben. Ein alter PC mit Linux reicht."),
         ("Läuft es auf einem Raspberry Pi?", "Vielleicht, aber das hat noch niemand getestet. Computer mit Intel oder AMD gehen."),
         ("Ist das von Anthropic?", "Nein. Es ist ein unabhängiges Projekt von Seek, das Claude Code benutzt.")],
-  foot="Claude Phone ist von Seek, von dem auch der Seek-Browser kommt. Es ist ein unabhängiges Projekt. Nicht von Anthropic oder Belledonne Communications (Linphone) gemacht, nicht mit ihnen verbunden und nicht von ihnen empfohlen. Claude ist eine Marke von Anthropic.",
+  foot="Seek Phone ist von Seek, von dem auch der Seek-Browser kommt. Es ist ein unabhängiges Projekt. Nicht von Anthropic oder Belledonne Communications (Linphone) gemacht, nicht mit ihnen verbunden und nicht von ihnen empfohlen. Claude ist eine Marke von Anthropic.",
   by="von", other="English", src="Quellcode", lic="MIT-Lizenz"),
 }
 # where each line of the sample call starts, in seconds
@@ -86,7 +86,7 @@ HANDSET = '<path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.
 def page(l):
     t, p = T[l], "" if l == "en" else "../"
     here = URL + ("" if l == "en" else "de/")
-    ld = [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Claude Phone", "description": t["desc"], "applicationCategory": "CommunicationApplication",
+    ld = [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Seek Phone", "description": t["desc"], "applicationCategory": "CommunicationApplication",
            "operatingSystem": "Linux (Docker)", "url": here, "image": URL + "og.jpg", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": True,
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Realdoy", "url": "https://github.com/Realdoy"}, "inLanguage": l, "sameAs": [REPO]},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faqs"]]}]
@@ -104,7 +104,7 @@ def page(l):
 <link rel="alternate" hreflang="de" href="{URL}de/">
 <link rel="alternate" hreflang="x-default" href="{URL}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Claude Phone">
+<meta property="og:site_name" content="Seek Phone">
 <meta property="og:url" content="{here}">
 <meta property="og:title" content="{e(t["title"])}">
 <meta property="og:description" content="{e(t["desc"])}">
@@ -122,7 +122,7 @@ def page(l):
 </head>
 <body>
 <header>
-<a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true">{HANDSET}</svg>Claude Phone</a><a class="by" href="{SEEK}{"" if l == "en" else "de/"}">{t["by"]} <svg viewBox="0 0 234 221" aria-hidden="true">{PLANE}</svg>Seek</a>
+<a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true">{HANDSET}</svg>Seek Phone</a><a class="by" href="{SEEK}{"" if l == "en" else "de/"}">{t["by"]} <svg viewBox="0 0 234 221" aria-hidden="true">{PLANE}</svg>Seek</a>
 <nav><a href="{"de/" if l == "en" else "../"}" lang="{"de" if l == "en" else "en"}" hreflang="{"de" if l == "en" else "en"}">{t["other"]}</a><a href="{REPO}">GitHub</a></nav>
 </header>
 <main>
