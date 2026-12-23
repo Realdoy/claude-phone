@@ -89,7 +89,7 @@ It asks whether the PC may ring you by itself, and adds one hook to `~/.claude/s
 - **Speech stays on your server.** Recognition and voice run there. What you said goes to Claude as text, plus a picture if your camera is on.
 - **On the PC, a spoken yes is checked in code.** Deleting, installing or sending starts only if your very next sentence after the question is a clear yes. Jobs that only read your files and write new ones into `Documents\Seek Phone` start right away. Passwords, payments and security settings are off limits by phone.
 - **Permission prompts stay yours.** Claude can ring because one is waiting, but it can't answer it on the phone.
-- **Claude Projects run in the cloud.** Only the parts they do on your PC show up on the phone.
+- **Claude Projects:** threads that work on your PC show up on the phone and can ring. Threads in the cloud can't reach your server, so they can't.
 - **The PC opens no port.** It asks the server for work, and both sides sign every message.
 - **Emails are read-only.**
 - **Keep port 8095 inside your home network.** Don't forward it in your router. Traffic to it is not encrypted.

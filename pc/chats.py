@@ -42,6 +42,37 @@ def alive(pid):
     return code.value == 259
 
 
+known, orders = {}, {}  # project threads, and what they were told first
+
+
+def order(text):
+    """What the user wrote in the project, out of the message that woke the thread."""
+    said = re.findall(r'<message[^>]*from="human"[^>]*>(.*?)</message>', text, re.S)
+    return html.unescape(said[-1]).strip() if said else ""
+
+
+def project(sid):
+    """Is this chat a thread of a Claude Project that works on this PC?"""
+    if sid not in known:
+        f = next((CLAUDE / "projects").glob(f"*/{sid}.jsonl"), None)
+        if not f:
+            return False
+        with f.open("rb") as h:
+            head = h.read(400_000)
+        yes = b'"projectsSession":true' in head.replace(b" ", b"")
+        if not yes and len(head) < 400_000:
+            return False  # the mark may still come
+        known[sid] = yes
+        for l in head.split(b"\n") if yes else []:
+            if b"<wake" in l and b'"user"' in l:
+                try:
+                    orders[sid] = order(json.dumps(json.loads(l)["message"]["content"], ensure_ascii=False).replace('\\"', '"').replace("\\n", " "))
+                    break
+                except (ValueError, KeyError, TypeError):
+                    continue
+    return known[sid]
+
+
 def sessions():
     """The open chats of the user, newest activity first. Claude's own helpers without a window don't count."""
     out = []
@@ -50,7 +81,7 @@ def sessions():
             d = json.loads(f.read_text(encoding="utf-8"))
             if d.get("entrypoint") != "sdk-cli" and alive(d["pid"]):
                 out.append({"id": d["sessionId"], "name": d.get("name") or say("no name", "ohne Namen"), "busy": d.get("status") not in ("idle", None),
-                            "since": d.get("statusUpdatedAt", 0) / 1000, "folder": Path(d.get("cwd", "")).name})
+                            "since": d.get("statusUpdatedAt", 0) / 1000, "folder": Path(d.get("cwd", "")).name, "project": project(d["sessionId"])})
         except (OSError, ValueError, KeyError):
             continue
     return sorted(out, key=lambda s: (s["busy"], s["since"]), reverse=True)
@@ -96,8 +127,7 @@ def look(sid, since=0, size=3_000_000):
                 if x["text"].startswith("<scheduled-task"):
                     r["scheduled"] = True
                 elif x["text"].lstrip().startswith("<wake"):  # a thread of a Claude Project gives this PC something to do
-                    said = re.findall(r'<message[^>]*from="human"[^>]*>(.*?)</message>', x["text"], re.S)
-                    r["task"] = html.unescape(said[-1]) if said else r["task"]
+                    r["task"] = order(x["text"]) or r["task"]
                 elif not x["text"].lstrip().startswith("<") and not m.get("isCompactSummary"):
                     r["task"], r["scheduled"] = x["text"], False
             elif x.get("type") == "text" and x["text"].strip():
@@ -109,7 +139,7 @@ def look(sid, since=0, size=3_000_000):
                     asked[x["id"]] = say("The plan is ready and waits for your okay.", "Der Plan ist fertig und wartet auf dein Okay.")
                 elif x["name"].endswith("phone__call_user") and when(m) >= since:
                     r["called"] = True
-    r["task"] = r["task"] or prompt
+    r["task"] = r["task"] or project(sid) and orders.get(sid) or (prompt if not prompt.lstrip().startswith("<") else "")
     r["question"] = next(reversed(asked.values()), "") if asked else ""
     return r
 
@@ -144,12 +174,13 @@ def chats():
         state = "waits for the user" if t["question"] or Watch.waits(s["id"]) else "working" if s["busy"] else "idle"
         out.append({"chat": s["name"], "state": state, "minutes_in_this_state": round((time.time() - s["since"]) / 60) if s["since"] else None,
                     "last_task": short(t["task"], 250), "last_answer": short(t["said"], 350),
+                    **({"kind": "thread of a Claude Project that works on this PC"} if s["project"] else {}),
                     **({"question": short(t["question"], 300)} if t["question"] else {})})
     r = {"open_chats": len(out), "chats": out}
     p = projects()
     if p:
         r.update(projects=p, about_projects="Threads of Claude Projects run in the cloud. From here only the parts they did on this PC can be seen, so a thread can be working "
-                 "right now without showing here, and nothing can be passed on to it. Say that when the user asks about a project; the live state is in the Claude app under Projects.")
+                 "right now without showing here, and nothing can be passed on to it unless it is in the list of chats. Say that when the user asks about a project; the live state is in the Claude app under Projects.")
     return r
 
 
@@ -209,7 +240,7 @@ class Watch:
 
     def __init__(self, phone, idle=idle, sessions=sessions, look=look, now=time.time):
         self.phone, self.idle, self.sessions, self.look, self.now = phone, idle, sessions, look, now
-        self.start, self.todo, self.told, self.rang = {}, {}, set(), 0  # start: when each busy chat began its turn
+        self.seen, self.start, self.todo, self.told, self.rang = {}, {}, {}, set(), 0  # start: when each busy chat began its turn
 
     @classmethod
     def on(cls, value=None):
@@ -238,18 +269,15 @@ class Watch:
             except (OSError, ValueError, KeyError):
                 pass
             f.unlink(missing_ok=True)
+        for sid in [x for x in self.start if x not in open_ and self.seen[x].get("project")]:
+            self.ended(sid, self.seen[sid], now)  # a project thread closes as soon as it is done
+        self.seen = open_
         for d in (self.asks, self.start):
             for sid in [x for x in d if x not in open_]:
                 del d[sid]
         for sid, s in open_.items():
             if not s["busy"] and sid in self.start:  # a turn has just ended
-                began = self.start.pop(sid)
-                self.asks.pop(sid, None)
-                t = self.look(sid, began)
-                if t["error"]:
-                    self.add(sid, "error", s, t, now)
-                elif now - began >= self.LONG and not t["called"] and not t["scheduled"]:
-                    self.add(sid, "done", s, t, now)
+                self.ended(sid, s, now)
             elif s["busy"]:
                 self.start.setdefault(sid, min(s["since"] or now, now))
                 self.todo.pop((sid, "done"), None)
@@ -262,11 +290,11 @@ class Watch:
                 if t["question"] or a:
                     key = (sid, "wait", t["question"] or a["at"])
                     if key not in self.todo and key not in self.told:
-                        self.todo[key] = {"kind": "wait", "chat": s["name"], "at": now, "task": t["task"],
+                        self.todo[key] = {"kind": "wait", "chat": self.label(s, t), "at": now, "task": t["task"],
                                           "text": t["question"] or say("It wants a permission for: ", "Er möchte eine Freigabe für: ") + f"{a['tool']} {a['about']}"}
                 for k in [k for k in self.todo if k[0] == sid and k[1] == "wait" and not (t["question"] == k[2] or a and a["at"] == k[2])]:
                     del self.todo[k]
-        for k in [k for k in self.todo if k[0] not in open_ or (k[1] == "wait" and not open_[k[0]]["busy"])]:
+        for k in [k for k in self.todo if k[1] == "wait" and not open_.get(k[0], {}).get("busy") or k[0] not in open_ and not self.todo[k].get("project")]:
             del self.todo[k]
         away = self.idle()
         for k, e in list(self.todo.items()):
@@ -290,8 +318,21 @@ class Watch:
                     self.told.add(k)
                 self.todo.pop(k, None)
 
+    def ended(self, sid, s, now):
+        began = self.start.pop(sid)
+        self.asks.pop(sid, None)
+        t = self.look(sid, began)
+        if t["error"]:
+            self.add(sid, "error", s, t, now)
+        elif now - began >= self.LONG and not t["called"] and not t["scheduled"]:
+            self.add(sid, "done", s, t, now)
+
+    @staticmethod
+    def label(s, t):
+        return say("Project thread", "Projekt-Thread") + f" ({short(t['task'], 70)})" if s.get("project") else s["name"]
+
     def add(self, sid, kind, s, t, now):
-        self.todo[(sid, kind)] = {"kind": kind, "chat": s["name"], "at": now, "task": t["task"], "text": t["error"] or t["said"]}
+        self.todo[(sid, kind)] = {"kind": kind, "project": s.get("project"), "chat": self.label(s, t), "at": now, "task": t["task"], "text": t["error"] or t["said"]}
 
     @staticmethod
     def words(events):

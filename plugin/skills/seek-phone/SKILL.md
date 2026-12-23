@@ -14,6 +14,7 @@ If it names something to call about, call only for that. Otherwise the rules bel
 ## First
 Find the phone tools `call_user`, `call_result` and `send_message`. They belong to the user's own MCP server, usually named `seek-phone` or `claude-phone`; load them first if they are deferred. Don't use another phone service that costs money.
 If they are missing, say that Seek Phone isn't connected here and that https://github.com/Realdoy/seek-phone shows how. Then go on without calls.
+If this chat runs in the cloud (a Claude Project thread or a cloud session), say that plainly: the phone server is in the user's home network and can't be reached from there. A chat or project thread that runs on their own computer can call.
 If they are there, say in one line that you will call, and carry on with the work. Don't make a test call.
 
 ## When to call

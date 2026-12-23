@@ -6,9 +6,9 @@ def ok(l,x):
     global bad; bad+=not x; print('ok  ' if x else 'FAIL',l)
 class Sim:
     def __init__(s,start=day,**look):
-        W.asks={}; d=Path(tempfile.mkdtemp()); W.file,W.events=d/'a.json',d/'events'; s.t=start; s.busy=False; s.last=start-9999; s.calls=[]; s.works=True; s.open=True; s.since=start
+        W.asks={}; d=Path(tempfile.mkdtemp()); W.file,W.events=d/'a.json',d/'events'; s.t=start; s.busy=False; s.last=start-9999; s.calls=[]; s.works=True; s.open=True; s.project=False; s.since=start
         s.l=dict(task='Baue X',said='X ist fertig.',error='',question='',called=False,last=start,scheduled=False)|look
-        s.w=W(s.phone,lambda:s.t-s.last,lambda:[dict(id='a',name='Seek',busy=s.busy,since=s.since,folder='')] if s.open else [],lambda sid,since=0:s.l,lambda:s.t)
+        s.w=W(s.phone,lambda:s.t-s.last,lambda:[dict(id='a',name='Seek',busy=s.busy,since=s.since,folder='',project=s.project)] if s.open else [],lambda sid,since=0:s.l,lambda:s.t)
     def phone(s,r,c,t,calm):
         if s.works: s.calls.append((r,c,t,calm))
         return s.works
@@ -35,6 +35,9 @@ s=Sim(); W.on(False); s.turn(400); s.go(400); ok('ausgeschaltet',not s.calls); W
 s=Sim(); s.works=False; s.turn(400); s.go(60); s.works=True; s.go(8); ok('Leitung besetzt: später noch mal',len(s.calls)==1)
 s=Sim(); s.turn(400); s.go(8); s.turn(400); s.go(8); n=len(s.calls); s.go(600); ok('zwei Anrufe haben Abstand',n==1 and len(s.calls)==2)
 s=Sim(); s.busy=True; s.go(400); s.open=False; s.go(400); ok('Chat geschlossen: kein Anruf',not s.calls)
+s=Sim(); s.project=True; s.busy=True; s.go(400); s.open=False; s.go(20); ok('Projekt-Thread fertig und zu: ruft an',len(s.calls)==1 and 'Projekt-Thread (Baue X)' in s.calls[0][0]); s.go(3000); ok('... nur einmal',len(s.calls)==1)
+s=Sim(called=True); s.project=True; s.busy=True; s.go(400); s.open=False; s.go(400); ok('Projekt-Thread hat selbst angerufen',not s.calls)
+s=Sim(); s.project=True; s.busy=True; s.go(100); s.open=False; s.go(400); ok('kurzer Projekt-Thread: kein Anruf',not s.calls)
 for t in('Passwort: hallo12','token=abc','ghp_'+'a1'*20,'eyJ'+'a'*40): ok('versteckt '+t[:9],'hallo12' not in chats.short(t,99) and 'abc' not in chats.short(t,99) and 'a1a1' not in chats.short(t,99) and 'aaaa' not in chats.short(t,99))
 ok('normaler Text bleibt',chats.short('Claude Code meldet [das](https://x.de/a_(b)) sofort',99)=='Claude Code meldet das sofort')
 chats.CLAUDE=Path(tempfile.mkdtemp()); (chats.CLAUDE/'sessions').mkdir()
