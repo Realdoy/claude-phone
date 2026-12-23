@@ -7,7 +7,7 @@ def ok(l,x):
 class Sim:
     def __init__(s,start=day,**look):
         W.asks={}; d=Path(tempfile.mkdtemp()); W.file,W.events=d/'a.json',d/'events'; s.t=start; s.busy=False; s.last=start-9999; s.calls=[]; s.works=True; s.open=True; s.project=False; s.since=start
-        s.l=dict(task='Baue X',said='X ist fertig.',error='',question='',called=False,last=start,scheduled=False)|look
+        s.l=dict(task='Baue X',said='X ist fertig.',error='',question='',called=False,last=start,scheduled=False,running=[])|look
         s.w=W(s.phone,lambda:s.t-s.last,lambda:[dict(id='a',name='Seek',busy=s.busy,since=s.since,folder='',project=s.project)] if s.open else [],lambda sid,since=0:s.l,lambda:s.t)
     def phone(s,r,c,t,calm):
         if s.works: s.calls.append((r,c,t,calm))
@@ -38,6 +38,16 @@ s=Sim(); s.busy=True; s.go(400); s.open=False; s.go(400); ok('Chat geschlossen: 
 s=Sim(); s.project=True; s.busy=True; s.go(400); s.open=False; s.go(20); ok('Projekt-Thread fertig und zu: ruft an',len(s.calls)==1 and 'Projekt-Thread (Baue X)' in s.calls[0][0]); s.go(3000); ok('... nur einmal',len(s.calls)==1)
 s=Sim(called=True); s.project=True; s.busy=True; s.go(400); s.open=False; s.go(400); ok('Projekt-Thread hat selbst angerufen',not s.calls)
 s=Sim(); s.project=True; s.busy=True; s.go(100); s.open=False; s.go(400); ok('kurzer Projekt-Thread: kein Anruf',not s.calls)
+s=Sim(running=['Import']); s.turn(400); s.go(600); ok('Hintergrund läuft noch: kein Anruf',not s.calls); s.l['running']=[]; s.turn(20); s.go(20); ok('... Hintergrund fertig: ruft an',len(s.calls)==1 and 'ist fertig' in s.calls[0][0] and not s.calls[0][3])
+s=Sim(running=['Import']); s.turn(400); s.go(1300); ok('sehr lange Pause: nur eine Nachricht',len(s.calls)==1 and s.calls[0][3] and 'noch nicht fertig' in s.calls[0][2]); s.go(3000); ok('... nur eine',len(s.calls)==1)
+D=Path(tempfile.mkdtemp()); (D/'projects/x').mkdir(parents=True); keep,chats.CLAUDE=chats.CLAUDE,D
+def talk(*m): (D/'projects/x/s.jsonl').write_text('\n'.join(json.dumps(x) for x in m),encoding='utf-8'); return chats.look('s')['running']
+def use(i,d,**k): return {'type':'assistant','message':{'content':[{'type':'tool_use','id':i,'name':'Bash','input':{'description':d,'run_in_background':True}}]}}
+def res(i,b): return {'type':'user','message':{'content':[{'type':'tool_result','tool_use_id':i,'content':'Command running in background with ID: '+b+'. Output is'}]}}
+a=(use('1','Open the project in the Unreal editor'),res('1','b1'),use('2','Import the city'),res('2','b2')); ok('Job zählt, offenes Programm nicht',talk(*a)==['Import the city'])
+ok('Zitat in einer Ausgabe zählt nicht',talk(use('9','Look'),{'type':'user','message':{'content':[{'type':'tool_result','tool_use_id':'9','content':[{'type':'text','text':'log: Command running in background with ID: zz'}]}]}})==[])
+ok('Job zu Ende',talk(*a,{'type':'queue-operation','content':'<task-notification><task-id>b2</task-id><status>completed</status></task-notification>'})==[])
+ok('Job gestoppt',talk(*a,{'type':'assistant','message':{'content':[{'type':'tool_use','id':'3','name':'TaskStop','input':{'task_id':'b2'}}]}})==[]); chats.CLAUDE=keep
 for t in('Passwort: hallo12','token=abc','ghp_'+'a1'*20,'eyJ'+'a'*40): ok('versteckt '+t[:9],'hallo12' not in chats.short(t,99) and 'abc' not in chats.short(t,99) and 'a1a1' not in chats.short(t,99) and 'aaaa' not in chats.short(t,99))
 ok('normaler Text bleibt',chats.short('Claude Code meldet [das](https://x.de/a_(b)) sofort',99)=='Claude Code meldet das sofort')
 chats.CLAUDE=Path(tempfile.mkdtemp()); (chats.CLAUDE/'sessions').mkdir()

@@ -24,6 +24,9 @@ DE = german()
 def say(en, de):
     return de if DE else en
 
+STAYS = re.compile(r"(?i)\b(open\w*|launch\w*|serve|servers?|editor|preview|watch\w*|öffne\w*|starte\w* .*(app|programm)|dev)\b")  # programs that stay open, not jobs to wait for
+BEGUN = re.compile(r"Command [\w ]{0,40}background\w*[\w ]{0,20} with ID: (\w+)|Monitor started \(task (\w+)|Async agent launched[\s\S]{0,200}?agentId: (\w+)")
+
 
 def short(text, n):
     t = HIDE.sub(say("(hidden)", "(ausgeblendet)"), re.sub(r"[*`#|]", " ", re.sub(r"\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)", r"\1", str(text or ""))))
@@ -96,7 +99,7 @@ def when(m):
 
 def look(sid, since=0, size=3_000_000):
     """What the end of a chat says: the last task, the last words, an error, an open question, and whether it rang the user itself."""
-    r = {"task": "", "said": "", "error": "", "question": "", "called": False, "last": 0, "scheduled": False}
+    r = {"task": "", "said": "", "error": "", "question": "", "called": False, "last": 0, "scheduled": False, "running": []}
     f = next((CLAUDE / "projects").glob(f"*/{sid}.jsonl"), None)
     if not f:
         return r
@@ -104,8 +107,11 @@ def look(sid, since=0, size=3_000_000):
         n = h.seek(0, 2)
         h.seek(max(0, n - size))
         lines = h.read().split(b"\n")
-    asked, prompt = {}, ""
+    asked, prompt, about, jobs = {}, "", {}, {}
     for l in lines[1 if n > size else 0:]:
+        if b"<task-id>" in l and b"<status>" in l:  # a background job has ended
+            for i in re.findall(rb"<task-id>(\w+)</task-id>", l):
+                jobs.pop(i.decode(), None)
         if not re.search(rb'"type":\s*"(user|assistant|last-prompt)"', l) or len(l) > 1_500_000:
             continue
         try:
@@ -123,6 +129,10 @@ def look(sid, since=0, size=3_000_000):
         for x in c:
             if m["type"] == "user" and x.get("type") == "tool_result":
                 asked.pop(x.get("tool_use_id"), None)
+                c = x.get("content") or ""
+                b = BEGUN.match((c if isinstance(c, str) else str(c[0].get("text", "")))[:1500]) if x.get("tool_use_id") in about else None  # only at the very start: an output can quote it
+                if b and not STAYS.search(about[x["tool_use_id"]]):
+                    jobs[b[1] or b[2] or b[3]] = about[x["tool_use_id"]]
             elif m["type"] == "user" and x.get("type") == "text":
                 if x["text"].startswith("<scheduled-task"):
                     r["scheduled"] = True
@@ -133,6 +143,11 @@ def look(sid, since=0, size=3_000_000):
             elif x.get("type") == "text" and x["text"].strip():
                 r["said"], r["error"] = x["text"], x["text"] if m.get("isApiErrorMessage") else ""
             elif x.get("type") == "tool_use":
+                i = x.get("input") or {}
+                if i.get("run_in_background") or x["name"] in ("Bash", "PowerShell", "Monitor", "Agent"):
+                    about[x["id"]] = str(i.get("description") or "")
+                elif x["name"] == "TaskStop":
+                    jobs.pop(i.get("task_id") or i.get("shell_id"), None)
                 if x["name"] == "AskUserQuestion":
                     asked[x["id"]] = " / ".join(q.get("question", "") for q in (x.get("input") or {}).get("questions", []))
                 elif x["name"] == "ExitPlanMode":
@@ -140,6 +155,7 @@ def look(sid, since=0, size=3_000_000):
                 elif x["name"].endswith("phone__call_user") and when(m) >= since:
                     r["called"] = True
     r["task"] = r["task"] or project(sid) and orders.get(sid) or (prompt if not prompt.lstrip().startswith("<") else "")
+    r["running"] = list(jobs.values())
     r["question"] = next(reversed(asked.values()), "") if asked else ""
     return r
 
@@ -174,6 +190,7 @@ def chats():
         state = "waits for the user" if t["question"] or Watch.waits(s["id"]) else "working" if s["busy"] else "idle"
         out.append({"chat": s["name"], "state": state, "minutes_in_this_state": round((time.time() - s["since"]) / 60) if s["since"] else None,
                     "last_task": short(t["task"], 250), "last_answer": short(t["said"], 350),
+                    **({"still_running_in_the_background": [short(x, 80) for x in t["running"][-3:]]} if t["running"] else {}),
                     **({"kind": "thread of a Claude Project that works on this PC"} if s["project"] else {}),
                     **({"question": short(t["question"], 300)} if t["question"] else {})})
     r = {"open_chats": len(out), "chats": out}
@@ -234,13 +251,13 @@ def idle():
 
 class Watch:
     """Looks at the chats every few seconds. Rings only when nobody has touched the PC for AWAY seconds; at night it writes instead."""
-    LONG, AWAY, WAITED, GAP = 300, 120, 45, 600  # seconds: a long job, away from the PC, an open question, between two calls
+    LONG, AWAY, WAITED, GAP, PAUSE = 300, 120, 45, 600, 1200  # seconds: a long job, away from the PC, an open question, between two calls, only background work
     file, events = HERE / "auto-calls.json", HERE / "events"
     asks = {}  # session -> the permission it waits for
 
     def __init__(self, phone, idle=idle, sessions=sessions, look=look, now=time.time):
         self.phone, self.idle, self.sessions, self.look, self.now = phone, idle, sessions, look, now
-        self.seen, self.start, self.todo, self.told, self.rang = {}, {}, {}, set(), 0  # start: when each busy chat began its turn
+        self.began, self.seen, self.start, self.todo, self.told, self.rang = {}, {}, {}, {}, set(), 0  # start: when each busy chat began its turn
 
     @classmethod
     def on(cls, value=None):
@@ -270,17 +287,18 @@ class Watch:
                 pass
             f.unlink(missing_ok=True)
         for sid in [x for x in self.start if x not in open_ and self.seen[x].get("project")]:
-            self.ended(sid, self.seen[sid], now)  # a project thread closes as soon as it is done
+            self.ended(sid, self.seen[sid], now, True)  # a project thread closes as soon as it is done
         self.seen = open_
-        for d in (self.asks, self.start):
+        for d in (self.asks, self.start, self.began):
             for sid in [x for x in d if x not in open_]:
                 del d[sid]
         for sid, s in open_.items():
             if not s["busy"] and sid in self.start:  # a turn has just ended
                 self.ended(sid, s, now)
             elif s["busy"]:
-                self.start.setdefault(sid, min(s["since"] or now, now))
+                self.start.setdefault(sid, self.began.pop(sid, None) or min(s["since"] or now, now))
                 self.todo.pop((sid, "done"), None)
+                self.todo.pop((sid, "pause"), None)
                 self.todo.pop((sid, "error"), None)
                 t = self.look(sid)
                 a = self.asks.get(sid)
@@ -300,7 +318,7 @@ class Watch:
         for k, e in list(self.todo.items()):
             if e["kind"] != "wait" and (now - away > e["at"] + 5 or now - e["at"] > 1800):
                 del self.todo[k]  # the user was at the PC since, so they saw it
-        ready = {k: e for k, e in self.todo.items() if now - e["at"] >= (self.WAITED if e["kind"] == "wait" else 0)}
+        ready = {k: e for k, e in self.todo.items() if now - e["at"] >= {"wait": self.WAITED, "pause": self.PAUSE}.get(e["kind"], 0)}
         if not ready or away < self.AWAY:
             return
         if not self.on():
@@ -308,7 +326,7 @@ class Watch:
                 self.told.add(k)
                 del self.todo[k]
             return
-        calm = self.night() or all(LIMIT.search(e["text"]) for e in ready.values())  # without quota Claude can't talk on the phone either
+        calm = self.night() or all(e["kind"] == "pause" or LIMIT.search(e["text"]) for e in ready.values())  # without quota Claude can't talk on the phone either
         if not calm and now - self.rang < self.GAP:
             return
         if self.phone(*self.words(ready.values()), calm):
@@ -318,12 +336,15 @@ class Watch:
                     self.told.add(k)
                 self.todo.pop(k, None)
 
-    def ended(self, sid, s, now):
+    def ended(self, sid, s, now, closed=False):
         began = self.start.pop(sid)
         self.asks.pop(sid, None)
         t = self.look(sid, began)
         if t["error"]:
             self.add(sid, "error", s, t, now)
+        elif t["running"] and not closed:  # it only pauses until its background work is done; then it goes on by itself
+            self.began[sid] = began
+            self.add(sid, "pause", s, t, now)
         elif now - began >= self.LONG and not t["called"] and not t["scheduled"]:
             self.add(sid, "done", s, t, now)
 
@@ -332,12 +353,12 @@ class Watch:
         return say("Project thread", "Projekt-Thread") + f" ({short(t['task'], 70)})" if s.get("project") else s["name"]
 
     def add(self, sid, kind, s, t, now):
-        self.todo[(sid, kind)] = {"kind": kind, "project": s.get("project"), "chat": self.label(s, t), "at": now, "task": t["task"], "text": t["error"] or t["said"]}
+        self.todo[(sid, kind)] = {"kind": kind, "project": s.get("project"), "chat": self.label(s, t), "at": now, "task": t["task"], "text": t["error"] or t["said"], "jobs": t["running"]}
 
     @staticmethod
     def words(events):
         """The reason of the call, its background, and the same as a short message."""
-        head = say({"done": "is done", "error": "has an error", "wait": "waits for you"}, {"done": "ist fertig", "error": "hat einen Fehler", "wait": "wartet auf dich"})
+        head = say({"done": "is done", "error": "has an error", "wait": "waits for you", "pause": "is not done yet, something still runs in the background"}, {"done": "ist fertig", "error": "hat einen Fehler", "wait": "wartet auf dich", "pause": "ist noch nicht fertig, im Hintergrund läuft noch etwas"})
         events = list(events)
         reason = "; ".join(say(f"The Claude chat “{e['chat']}” on the PC ", f"Der Claude-Chat „{e['chat']}“ am PC ") + head[e["kind"]] for e in events)
         ctx = "\n\n".join(f"Chat: {e['chat']}\nState: {head[e['kind']]}\nTask was: {short(e['task'], 300)}\n"
