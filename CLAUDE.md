@@ -22,12 +22,13 @@ If the user gave you this repository and wants Seek Phone, lead them through it.
 8. **Let Claude Code call them** (user): the `claude mcp add ...` line that setup.sh printed at the end contains the key, so they run it themselves. Then start a new Claude Code session and test with the `call_user` tool.
 9. **When should Claude call?** Offer to add this to `~/.claude/CLAUDE.md`:
    > When a longer task (more than a few minutes) is finished, or you are blocked on a decision only I can make, call me with the seek-phone tools (`call_user`, then `call_result`) and act on the transcript. For small news use `send_message`. If I don't answer, send one message and don't call again. Never put passwords or keys in calls. A call is not approval for destructive, public or paid actions.
-10. **Optional:** Home Assistant (add its *Model Context Protocol Server* integration, expose only the wanted devices, then run setup.sh again), and the Windows PC: Python 3.12+, clone the repo there too, the user runs `powershell -ExecutionPolicy Bypass -File pc\install.ps1`.
+10. **A chat that always calls** (user): `/plugin marketplace add Realdoy/seek-phone`, then `/plugin install seek-phone@seek`. After that, `/seek-phone` in a chat makes that chat call whenever something is up.
+11. **Optional:** Home Assistant (add its *Model Context Protocol Server* integration, expose only the wanted devices, then run setup.sh again), and the Windows PC: Python 3.12+, clone the repo there too, the user runs `powershell -ExecutionPolicy Bypass -File pc\install.ps1`.
 
 ## Portainer instead of a terminal
 Stacks → Add stack → Repository → `https://github.com/Realdoy/seek-phone`, Compose path `compose.yml`, and the values from `.env.example` as environment variables (the user types them).
 
 ## Code
-- `app/phone.py`: calls, speech, Claude, and the MCP server. `app/pc.py`: PC tools and the spoken-yes check. `app/snap.c`: camera add-on for linphone-daemon. `pc/helper.py`: runs on the Windows PC.
+- `app/phone.py`: calls, speech, Claude, and the MCP server. `app/pc.py`: PC tools and the spoken-yes check. `app/snap.c`: camera add-on for linphone-daemon. `pc/helper.py`: runs on the Windows PC. `pc/chats.py`: the Claude chats there, and calls that come by themselves. `pc/event.py`: the hook that notices a waiting permission. `plugin/`: the `/seek-phone` plugin, listed in `.claude-plugin/marketplace.json`.
 - Tests: `tests/`, run by `.github/workflows/test.yml`.
 - The safety rules live in code, not only in prompts (owner-only calls, spoken yes, signed messages). Don't move them into a prompt.

@@ -1,0 +1,9 @@
+{
+  "name": "seek-phone",
+  "version": "1.0.0",
+  "description": "Type /seek-phone in a chat and Claude calls you on your phone whenever something is up. Needs your own Seek Phone server.",
+  "author": { "name": "Seek", "url": "https://github.com/Realdoy" },
+  "homepage": "https://realdoy.github.io/seek-phone/",
+  "repository": "https://github.com/Realdoy/seek-phone",
+  "license": "MIT"
+}

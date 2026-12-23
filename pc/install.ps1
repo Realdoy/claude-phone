@@ -16,6 +16,14 @@ if (-not (Test-Path $serverFile) -or -not (Test-Path $keyFile)) {
     [IO.File]::WriteAllText($keyFile, $key)
     $key = $null
 }
+$auto = Join-Path $here 'auto-calls.json'
+if (-not (Test-Path $auto)) {
+    $a = Read-Host 'Ring you by itself when a Claude chat on this PC is done, failed or waits for you, and nobody is at the PC? [Y/n]'
+    $on = $a -notmatch '^\s*n'
+    [IO.File]::WriteAllText($auto, $(if ($on) { '{"on": true}' } else { '{"on": false}' }))
+}
+& python (Join-Path $here 'event.py') install  # so it notices when a chat waits for a permission
+if ($LASTEXITCODE) { Write-Warning 'Could not add the hook to your Claude settings (~/.claude/settings.json). Everything else works, but it will not ring for waiting permissions.' }
 $helper = Join-Path $here 'helper.py'
 $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'Seek Phone.lnk'
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut($link)

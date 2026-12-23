@@ -19,7 +19,7 @@ def no(l,f,*a):
     try: r=f(*a); print('FAIL',l,'->',r); bad.append(l)
     except (ValueError,helper.No) as e: print('ok  ',l,'|',str(e)[:90])
 c=call(); no('PC off is noticed',P.tool,c,'open_app',{'name':'x'})
-ran=[]; real=helper.Task.run; helper.Task.run=classmethod(lambda k,j,t,rep: (ran.append(t),rep(j,True,'fertig')))
+ran=[]; real=helper.Task.run; helper.Task.run=classmethod(lambda k,j,t,rep,quick=False: (ran.append(t),rep(j,True,'fertig')))
 L=helper.Link(); threading.Thread(target=L.run,daemon=True).start(); time.sleep(.6)
 ok('status reachable',P.tool(c,'status',{})['reachable'])
 def answer(c,text,turns=1):
@@ -35,7 +35,10 @@ c=call(); i=answer(c,'ja'); no("yes from another call",P.tool,call(),'start_task
 c=call(); i=answer(c,'ja'); P.tool(c,'start_task',{'id':i}); no('one yes, one start',P.tool,c,'start_task',{'id':i})
 c.done.set(); no('after the call',P.tool,c,'status',{}); time.sleep(.6)
 ok('none of these ran',len(ran)==n+1); ok('result written after hanging up',told and told[-1]=='PC: fertig')
-no('direct "task" job',P.tool,call(),'task',{'text':'x'}); no('unknown job',P.tool,call(),'run',{})
+c=call(); n=len(ran); P.tool(c,'do_now',{'task':'Liste'}); time.sleep(.6); ok('do_now runs without a yes',ran[-1]=='Liste' and len(ran)==n+1 and c.private)
+ok('chats',P.tool(c,'chats',{})['open_chats']>=0); no('unknown chat',P.tool,c,'tell_chat',{'chat':'gibtsnicht','text':'x'}); no('no closing Claude',P.tool,c,'close_app',{'name':'Claude'})
+helper.chats.Watch.file=Path(tempfile.mkdtemp())/'a'; ok('auto calls off/on',P.tool(c,'auto_calls',{'on':False})=='off' and P.tool(c,'auto_calls',{'on':True})=='on')
+no('direct "quick" job',P.tool,c,'quick',{'text':'x'}); no('direct "task" job',P.tool,call(),'task',{'text':'x'}); no('unknown job',P.tool,call(),'run',{})
 import urllib.request,urllib.error
 b=json.dumps({'time':time.time(),'nonce':'a','busy':False,'wait':False,'results':[]}).encode(); ok('wrong key refused',P.poll(b,'00') is None); g=P.sign(b'pc',b); ok('replayed request refused',P.poll(b,g) is not None and P.poll(b,g) is None)
 old=json.dumps({'time':time.time()-900,'nonce':'b','busy':False,'wait':False,'results':[]}).encode(); ok('old request refused',P.poll(old,P.sign(b'pc',old)) is None)

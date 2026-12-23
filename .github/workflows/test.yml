@@ -38,3 +38,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python -X utf8 tests/test_pc.py
+      - run: python -X utf8 tests/test_calls.py

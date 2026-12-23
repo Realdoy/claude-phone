@@ -4,4 +4,6 @@ server.txt
 *.log
 *.log.*
 pc/work/
+pc/events/
+pc/auto-calls.json
 __pycache__/
