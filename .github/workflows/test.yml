@@ -31,6 +31,8 @@ jobs:
         run: docker run --rm -v "$PWD/tests:/tests:ro" --entrypoint /opt/v/bin/python seek-phone /tests/test_home.py
       - name: Coughs don't interrupt, words do
         run: docker run --rm -v "$PWD/tests:/tests:ro" --entrypoint /opt/v/bin/python seek-phone /tests/test_noise.py
+      - name: Other people near the phone are ignored
+        run: docker run --rm -v "$PWD/tests:/tests:ro" --entrypoint /opt/v/bin/python seek-phone /tests/test_voices.py
   pc:
     runs-on: windows-latest
     steps:

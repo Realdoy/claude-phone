@@ -30,5 +30,6 @@ Stacks → Add stack → Repository → `https://github.com/Realdoy/seek-phone`,
 
 ## Code
 - `app/phone.py`: calls, speech, Claude, and the MCP server. `app/pc.py`: PC tools and the spoken-yes check. `app/snap.c`: camera add-on for linphone-daemon. `pc/helper.py`: runs on the Windows PC. `pc/chats.py`: the Claude chats there, and calls that come by themselves. `pc/event.py`: the hook that notices a waiting permission. `plugin/`: the `/seek-phone` plugin, listed in `.claude-plugin/marketplace.json`.
+- Who is speaking: `Who` in `app/phone.py` tells the user from others by voice and loudness. `tests/test_voices.py` plays both.
 - Tests: `tests/`, run by `.github/workflows/test.yml`.
 - The safety rules live in code, not only in prompts (owner-only calls, spoken yes, signed messages). Don't move them into a prompt.

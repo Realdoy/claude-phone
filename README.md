@@ -45,6 +45,7 @@ No server of your own? [Tell me if you'd want it without one](https://github.com
 
 - **Call you** from any Claude Code session (`call_user`), tell you what happened, and bring your answer back as a transcript.
 - **Answer your calls** and talk in English or German. You can interrupt it. Coughs and rustling don't.
+- **Know your voice.** It learns it on your first call, so people talking in the background don't interrupt it or get an answer. Someone else wants to talk? Say "listen to everyone".
 - **Look through your camera** when you turn it on in the call.
 - **Search the web**, send you links in the chat, remember things, call you back later.
 - **Control your home** through Home Assistant (optional). It asks before locks, alarms and heating.
@@ -93,6 +94,7 @@ It asks whether the PC may ring you by itself, and adds one hook to `~/.claude/s
 - **The PC opens no port.** It asks the server for work, and both sides sign every message.
 - **Emails are read-only.**
 - **Keep port 8095 inside your home network.** Don't forward it in your router. Traffic to it is not encrypted.
+- To know your voice, it keeps a voice print (a list of numbers, no recording). It stays on your server, in the same volume as the notes: `docker compose exec phone rm /home/phone/data/my-voice.npy` deletes it.
 - Notes and call transcripts are stored in the Docker volume `seek-phone_data`. `docker compose down -v` deletes them.
 
 It's still an AI that acts on what it hears, and it can make mistakes. Only connect what you're comfortable with.
@@ -117,7 +119,7 @@ Seek Phone is free. If it helps you, you can [buy us a coffee](https://ko-fi.com
 
 ## Thanks
 
-[Linphone](https://www.linphone.org) by Belledonne Communications · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) · [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA · [Supertonic](https://github.com/supertone-inc/supertonic) · [Piper](https://github.com/OHF-Voice/piper1-gpl). Each has its own licence; they are downloaded when you build it.
+[Linphone](https://www.linphone.org) by Belledonne Communications · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) · [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA · [WeSpeaker](https://github.com/wenet-e2e/wespeaker) · [Supertonic](https://github.com/supertone-inc/supertonic) · [Piper](https://github.com/OHF-Voice/piper1-gpl). Each has its own licence; they are downloaded when you build or first start it.
 
 An independent project by Seek (Realdoy). Not made by, connected to or endorsed by Anthropic or Belledonne Communications. Claude is a trademark of Anthropic.
 
